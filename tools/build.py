@@ -6,6 +6,7 @@ from chapters import PLANETS, EVENTS
 from expansion import build_extra
 from library_build import build_library
 from fieldnotes import notes
+from editorial import card_image, context_block, photo_block, photo
 
 ROOT = Path(__file__).resolve().parents[1]
 for directory in ('deep','orbits','data','library'):
@@ -84,7 +85,7 @@ def source(url):
 
 for i,(slug,name,eng,color,title,desc,stats,features,mission,report,question,answer) in enumerate(PLANETS):
     intro=hero('ПЛАНЕТА',f'{i+1:02d} / {eng}',name,title,desc,slug,stats)
-    nav=jump([('portrait','Особенности'),('expedition','Исследования'),('gravity','Сравнить вес'),('field-notes','Полевые заметки')])
+    nav=jump([('portrait','Особенности'),('expedition','Исследования'),('gravity','Сравнить вес'),('field-notes','Полевые заметки'),('context','Контекст')]+([('archive-frame','Архивный кадр')] if photo(slug) else []))
     features_html=''.join(f'<article class="feature"><span>{j:02d}</span><div><h3>{title}</h3><p>{text}</p></div></article>' for j,(title,text) in enumerate(features,1))
     a=block('portrait','01','ПОРТРЕТ','На что смотреть',features_html)
     related={'earth':('hubble','«Хаббл»'),'jupiter':('voyager-1','«Вояджер-1»'),'saturn':('voyager-1','«Вояджер-1»')}.get(slug)
@@ -94,19 +95,21 @@ for i,(slug,name,eng,color,title,desc,stats,features,mission,report,question,ans
     initial=f'{70*gravity:.1f}'.replace('.',',').removesuffix(',0')
     calculator=f'''<div class="scale-panel"><label for="weight">Ваша масса: <output id="earth-mass" for="weight">70 кг</output></label><input id="weight" type="range" min="20" max="150" value="70" data-gravity="{gravity}"><p class="scale-result"><span>ПОКАЗАНИЕ ВЕСОВ</span><output id="local-weight" for="weight">{initial} кгс</output></p><p>Масса не меняется. Примерное показание весов зависит от местной силы тяжести. Для гигантов расчёт берёт условный уровень облаков: поставить там весы нельзя.</p></div>'''
     c=block('gravity','03','ЛАБОРАТОРИЯ','Вес на этом мире',calculator)
-    write(f'planets/{slug}.html',layout(name,desc,intro+nav+a+b+c+notes(slug)+onward(PLANETS,i,'../index.html#planets','Все планеты'),'../',color,True))
+    write(f'planets/{slug}.html',layout(name,desc,intro+nav+photo_block(slug)+a+b+c+notes(slug)+context_block(slug)+onward(PLANETS,i,'../index.html#planets','Все планеты'),'../',color,True))
 
 def event_card(row, prefix):
     slug,name,date,year,color,title,*_=row
-    return f'<a class="event-card" href="{prefix}{slug}.html" style="--chapter:{color}"><span class="card-code">{date} / АРХИВ</span><img src="{ "assets/" if prefix else "../assets/" }{slug}.svg" alt=""><span class="event-title">{name}<span aria-hidden="true">↗</span></span><span class="event-caption">{title}</span></a>'
+    base = '' if prefix else '../'
+    image = card_image(slug,base) or f'<img src="{base}assets/{slug}.svg" alt="">'
+    return f'<a class="event-card" href="{prefix}{slug}.html" style="--chapter:{color}"><span class="card-code">{date} / АРХИВ</span>{image}<span class="event-title">{name}<span aria-hidden="true">↗</span></span><span class="event-caption">{title}</span></a>'
 
 for i,(slug,name,date,year,color,title,desc,stats,steps,legacy,url) in enumerate(EVENTS):
     intro=hero('СОБЫТИЕ',date,name,title,desc,slug,stats)
-    nav=jump([('sequence','Ход события'),('legacy','Что изменилось'),('field-notes','Полевые заметки')])
+    nav=jump([('sequence','Ход события'),('legacy','Что изменилось'),('field-notes','Полевые заметки'),('context','Контекст')]+([('archive-frame','Архивный кадр')] if photo(slug) else []))
     a=block('sequence','01','ПО МИНУТАМ И ГОДАМ','Ход события','<p class="chapter-instruction">Откройте этап, чтобы прочитать, что произошло.</p>'+''.join(detail(title,text,date) for date,title,text in steps))
     bridge = f'<p><a class="text-link" href="../planets/{"saturn" if slug=="voyager-1" else "earth"}.html">Из каталога: {"Сатурн" if slug=="voyager-1" else "Земля"} ↗</a></p>' if slug in ('voyager-1','sputnik','vostok-1') else ''
     b=block('legacy','02','ПОСЛЕ МИССИИ','Что изменилось',''.join(f'<article class="feature"><span>{j:02d}</span><div><h3>{title}</h3><p>{text}</p></div></article>' for j,(title,text) in enumerate(legacy,1))+bridge+source(url))
-    write(f'events/{slug}.html',layout(name,desc,intro+nav+a+b+notes(slug)+onward(EVENTS,i,'index.html','Все события'),'../',color))
+    write(f'events/{slug}.html',layout(name,desc,intro+nav+photo_block(slug)+a+b+notes(slug)+context_block(slug)+onward(EVENTS,i,'index.html','Все события'),'../',color))
 
 archive='''<section class="chapter-hero archive-hero"><div class="wrap"><nav class="crumb" aria-label="Хлебные крошки"><a href="../index.html">Атлас</a><span>/</span><span aria-current="page">События</span></nav><div class="chapter-lead"><div><p class="section-index"><span>02</span> / АРХИВ СОБЫТИЙ</p><h1>Следы<br>человечества<span class="period">.</span></h1><p class="chapter-intro">От первого радиосигнала с орбиты до зеркала, которое ловит древний свет галактик. Шесть глав о том, как мы учились работать за пределами Земли.</p></div><figure class="chapter-image"><img src="../assets/jwst.svg" alt=""><figcaption>2021 / ИНФРАКРАСНАЯ ОБСЕРВАТОРИЯ</figcaption></figure></div></div></section>'''
 archive+='<section class="section" aria-labelledby="archive-title"><div class="wrap"><p class="section-index"><span>06</span> / ГЛАВ В ХРОНИКЕ</p><h2 id="archive-title">События по годам<span class="period">.</span></h2><div class="event-grid archive-grid">'+''.join(event_card(row,'') for row in EVENTS)+'</div></div></section>'

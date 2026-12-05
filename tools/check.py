@@ -40,4 +40,15 @@ assert len(index) == 40
 assert sum(row[0].startswith('library/') for row in index) == 20
 assert sum('field-notes' in page.ids for page in pages.values()) == 19
 assert all(root/row[0] in pages for row in index)
+editorial = [p for p in pages if p.name != 'index.html']
+assert len(editorial) == 39 and all('context' in pages[p].ids for p in editorial)
+meta = json.loads((root/'tools/photo_meta.json').read_text(encoding='utf-8'))
+assert sum('archive-frame' in page.ids for page in pages.values()) == len(meta)
+for slug, record in meta.items():
+    assert record['width'] > 0 and record['height'] > 0
+    jpeg = root/'assets/photos'/(record.get('file', slug)+'.jpg')
+    assert jpeg.read_bytes().startswith(b'\xff\xd8'), jpeg
+    page = next(p for p in editorial if p.stem == slug)
+    assert f"https://images.nasa.gov/details/{record['id']}" in pages[page].links
+print(f'OK: {len(editorial)} context sections, {len(meta)} archive features with source links.')
 print(f'OK: {len(pages)} pages, {len(index)} search entries, 19 expanded articles, valid local links and SVG.')
