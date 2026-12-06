@@ -20,3 +20,16 @@
 .context-card h3{font:400 clamp(23px,3vw,37px)/1.14 var(--serif);margin:10px 0 0;text-wrap:balance}
 .context-card p{margin-bottom:0}
 @media(max-width:680px){.photo-grid,.context-grid{grid-template-columns:minmax(0,1fr)}.photo-open{block-size:clamp(175px,55vw,270px)}.event-card img.archive-thumb{height:clamp(100px,25vw,150px)}}
+
+/* Laboratory: shared tools, with a single scale per diameter diagram. */
+.lab-hero{padding-block:20px clamp(35px,7vw,95px);background:radial-gradient(ellipse at 78% 12%,#234043 0%,#171824 50%,#100e13 85%)}
+.lab-hero h1{font-size:clamp(41px,8vw,106px);line-height:.99;max-width:12ch;overflow-wrap:anywhere;margin-block:15px 20px}
+.lab-nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-block-start:16px}.lab-nav a{padding-block:7px}
+.lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block-start:24px}
+.lab-panel{min-width:0;margin:0;padding:clamp(15px,3vw,32px);border:1px solid #494353;border-radius:10px;background:#1c1924}
+.lab-controls{display:grid;gap:14px;align-content:start}.lab-controls label{display:grid;gap:5px;min-width:0;color:#eee6ee}
+.lab-controls select,.lab-controls input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid #74687a;border-radius:5px;background:#14121a;color:#f8f2f5;color-scheme:dark;font:inherit;font-size:16px}
+.lab-controls [aria-invalid="true"]{border-color:#ec906e}.lab-note{font-size:15px;line-height:1.55;color:var(--muted);margin:12px 0 0}
+.lab-figure{display:grid;align-items:center;background:radial-gradient(ellipse at 50% 50%,#2b2638,#15131c 80%)}.lab-figure svg{display:block;width:100%;height:auto}.lab-figure text{text-anchor:middle;fill:#eee2ef;font:14px system-ui,sans-serif}
+.lab-signal{background:#16121c}.lab-readouts{display:grid;gap:16px}.lab-readouts span,.lab-readouts strong{display:block}.lab-readouts span{color:var(--muted);font:12px var(--mono);letter-spacing:.1em}.lab-readouts strong{color:var(--chapter);font:400 clamp(24px,5vw,48px)/1.08 var(--serif);overflow-wrap:anywhere}
+@media(max-width:680px){.lab-grid{grid-template-columns:minmax(0,1fr)}}

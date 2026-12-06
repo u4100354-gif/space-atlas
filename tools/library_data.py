@@ -103,8 +103,10 @@ ligo|Первая гравитационная волна|Небо|14 сентя
 Почему нужны несколько установок|Разница времени прихода ограничивает направление, а совпадение формы помогает отличать астрофизический сигнал от местной помехи. С дополнительными детекторами область поиска на небе уменьшается.
 '''
 
+from new_library import NEW
+
 LIBRARY = []
-for entry in RAW.strip().split('\n\n'):
+for entry in (RAW.strip()+'\n\n'+NEW.strip()).split('\n\n'):
     heading,*sections = entry.splitlines()
     LIBRARY.append((*heading.split('|'), [tuple(section.split('|',1)) for section in sections]))
-assert len(LIBRARY) == 20
+assert len({row[0] for row in LIBRARY}) == len(LIBRARY)

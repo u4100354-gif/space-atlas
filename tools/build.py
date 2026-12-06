@@ -5,11 +5,13 @@ from math import cos, sin, pi
 from chapters import PLANETS, EVENTS
 from expansion import build_extra
 from library_build import build_library
+from library_data import LIBRARY
+from lab_build import build_lab
 from fieldnotes import notes
 from editorial import card_image, context_block, photo_block, photo
 
 ROOT = Path(__file__).resolve().parents[1]
-for directory in ('deep','orbits','data','library'):
+for directory in ('deep','orbits','data','library','lab'):
     (ROOT / directory).mkdir(exist_ok=True)
 def write(path, text):
     (ROOT / path).write_text(text, encoding='utf-8')
@@ -52,11 +54,11 @@ def brand(prefix):
 
 def layout(title, description, content, prefix, color, script=False):
     return f'''<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100e0f"><meta name="description" content="{e(description)}"><title>{e(title)} — Атлас космоса</title><link rel="icon" href="{prefix}assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}site.css"><link rel="stylesheet" href="{prefix}chapters.css"><link rel="stylesheet" href="{prefix}experience.css"><link rel="stylesheet" href="{prefix}edition.css"><script defer src="{prefix}catalog.js"></script><script defer src="{prefix}experience.js" data-root="{prefix}"></script>{f'<script defer src="{prefix}chapter.js"></script>' if script else ''}</head>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100e0f"><meta name="description" content="{e(description)}"><title>{e(title)} — Атлас космоса</title><link rel="icon" href="{prefix}assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}site.css"><link rel="stylesheet" href="{prefix}chapters.css"><link rel="stylesheet" href="{prefix}experience.css"><link rel="stylesheet" href="{prefix}edition.css">{'<script defer src="../lab.js"></script>' if 'data-scale-lab' in content else ''}<script defer src="{prefix}catalog.js"></script><script defer src="{prefix}experience.js" data-root="{prefix}"></script>{f'<script defer src="{prefix}chapter.js"></script>' if script else ''}</head>
 <body class="archive-page" style="--chapter:{color}"><a class="skip" href="#main">К содержанию</a>
 <header class="header" id="top"><div class="wrap bar">{brand(prefix)}<nav aria-label="Разделы"><a href="{prefix}index.html#planets">Планеты</a><a href="{prefix}events/index.html">События</a><a href="{prefix}deep/index.html">Горизонты</a><a href="{prefix}orbits/index.html">Орбиты</a><a href="{prefix}library/index.html">Библиотека</a></nav><button type="button" class="header-cta search-trigger" data-search>⌕ <span>Поиск</span></button></div></header>
 <main id="main">{content}</main>
-<footer><div class="wrap footer-inner">{brand(prefix)}<span>АТЛАС / АРХИВ</span><a href="#top">К началу ↑</a></div></footer></body></html>'''
+<footer><div class="wrap footer-inner">{brand(prefix)}<a href="{prefix}lab/index.html">Лаборатория ↗</a><a href="#top">К началу ↑</a></div></footer></body></html>'''
 
 def hero(kind, code, name, title, desc, slug, stats):
     trail= '<a href="../index.html#planets">Планеты</a>' if kind=='ПЛАНЕТА' else '<a href="index.html">События</a>'
@@ -136,6 +138,11 @@ if 'edition.css' not in home:
     home=home.replace('>Орбиты</a></nav>','>Орбиты</a><a href="library/index.html">Библиотека</a></nav>')
     home=home.replace('ВЫПУСК 02','ВЫПУСК 03').replace('01 <i></i> 04','01 <i></i> 05').replace('04</span> / ОБ АТЛАСЕ','05</span> / ОБ АТЛАСЕ')
     home=home.replace('<section class="section about"','''<section class="section edition" id="library-preview"><div class="wrap edition-panel"><div><p class="section-index"><span>04</span> / НОВЫЙ ТОМ</p><h2>У космоса есть история<span class="period">.</span></h2><p>Двадцать самостоятельных статей о мирах, полётах и ночном небе. Узнайте, как нашли океан подо льдом и как измерили дрожь пространства.</p><a class="button" href="library/index.html">Открыть библиотеку ↗</a></div><img src="assets/library-europa.svg" alt="" loading="lazy" decoding="async"></div></section><section class="section about"''')
+home=re.sub(r'Двадцать самостоятельных статей о мирах, полётах и ночном небе\.|\d+ самостоятельных статей о мирах, полётах и ночном небе\.',f'{len(LIBRARY)} самостоятельных статей о мирах, полётах и ночном небе.',home)
+if 'id="lab-preview"' not in home:
+    teaser = '<section class="section" id="lab-preview"><div class="wrap edition-panel"><div><p class="section-index"><span>05</span> / ПРАКТИКУМ</p><h2>Космос в цифрах<span class="period">.</span></h2><p class="chapter-intro">Сравните размеры Земли и Луны, а затем узнайте, сколько пришлось бы ждать ответа с Марса. Оба инструмента работают без регистрации.</p><a class="button" href="lab/index.html">Открыть лабораторию ↗</a></div><img src="assets/library-ganymede.svg" alt="" loading="lazy" decoding="async"></div></section>'
+    home=home.replace('<section class="section about"',teaser+'<section class="section about"').replace('05</span> / ОБ АТЛАСЕ','06</span> / ОБ АТЛАСЕ').replace('01 <i></i> 05','01 <i></i> 06').replace('ВЫПУСК 03','ВЫПУСК 04')
 write('index.html',home)
 build_extra(ROOT, layout, write)
 build_library(layout, write)
+build_lab(layout, write)
