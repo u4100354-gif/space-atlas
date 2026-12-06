@@ -7,11 +7,12 @@ from expansion import build_extra
 from library_build import build_library
 from library_data import LIBRARY
 from lab_build import build_lab
+from guide_build import build_guide, GUIDE
 from fieldnotes import notes
 from editorial import card_image, context_block, photo_block, photo
 
 ROOT = Path(__file__).resolve().parents[1]
-for directory in ('deep','orbits','data','library','lab'):
+for directory in ('deep','orbits','data','library','lab','guide','quiz'):
     (ROOT / directory).mkdir(exist_ok=True)
 def write(path, text):
     (ROOT / path).write_text(text, encoding='utf-8')
@@ -58,7 +59,7 @@ def layout(title, description, content, prefix, color, script=False):
 <body class="archive-page" style="--chapter:{color}"><a class="skip" href="#main">К содержанию</a>
 <header class="header" id="top"><div class="wrap bar">{brand(prefix)}<nav aria-label="Разделы"><a href="{prefix}index.html#planets">Планеты</a><a href="{prefix}events/index.html">События</a><a href="{prefix}deep/index.html">Горизонты</a><a href="{prefix}orbits/index.html">Орбиты</a><a href="{prefix}library/index.html">Библиотека</a></nav><button type="button" class="header-cta search-trigger" data-search>⌕ <span>Поиск</span></button></div></header>
 <main id="main">{content}</main>
-<footer><div class="wrap footer-inner">{brand(prefix)}<a href="{prefix}lab/index.html">Лаборатория ↗</a><a href="#top">К началу ↑</a></div></footer></body></html>'''
+<footer><div class="wrap footer-inner">{brand(prefix)}<a href="{prefix}lab/index.html">Лаборатория ↗</a><a href="{prefix}guide/index.html">Словарь ↗</a><a href="{prefix}quiz/index.html">Викторина ↗</a><a href="#top">К началу ↑</a></div></footer></body></html>'''
 
 def hero(kind, code, name, title, desc, slug, stats):
     trail= '<a href="../index.html#planets">Планеты</a>' if kind=='ПЛАНЕТА' else '<a href="index.html">События</a>'
@@ -142,7 +143,13 @@ home=re.sub(r'Двадцать самостоятельных статей о м
 if 'id="lab-preview"' not in home:
     teaser = '<section class="section" id="lab-preview"><div class="wrap edition-panel"><div><p class="section-index"><span>05</span> / ПРАКТИКУМ</p><h2>Космос в цифрах<span class="period">.</span></h2><p class="chapter-intro">Сравните размеры Земли и Луны, а затем узнайте, сколько пришлось бы ждать ответа с Марса. Оба инструмента работают без регистрации.</p><a class="button" href="lab/index.html">Открыть лабораторию ↗</a></div><img src="assets/library-ganymede.svg" alt="" loading="lazy" decoding="async"></div></section>'
     home=home.replace('<section class="section about"',teaser+'<section class="section about"').replace('05</span> / ОБ АТЛАСЕ','06</span> / ОБ АТЛАСЕ').replace('01 <i></i> 05','01 <i></i> 06').replace('ВЫПУСК 03','ВЫПУСК 04')
+if 'id="guide-preview"' not in home:
+    home=home.replace('<section class="section about"',f'<section class="section" id="guide-preview"><div class="wrap edition-panel"><div><p class="section-index"><span>06</span> / СПРАВОЧНИК</p><h2>Говорите на языке космоса<span class="period">.</span></h2><p>{len(GUIDE)} терминов с объяснениями и викторина для самопроверки.</p><div class="lab-nav"><a class="button" href="guide/index.html">Словарь ↗</a><a class="button" href="quiz/index.html">Викторина ↗</a></div></div><img src="assets/library-lensing.svg" alt="" loading="lazy"></div></section><section class="section about"').replace('06</span> / ОБ АТЛАСЕ','07</span> / ОБ АТЛАСЕ')
+home=re.sub(r'\d+ терминов с объяснениями и викторина',f'{len(GUIDE)} терминов с объяснениями и викторина',home)
+home=home.replace('ВЫПУСК 04','ВЫПУСК 05').replace('01 <i></i> 06','01 <i></i> 07')
 write('index.html',home)
 build_extra(ROOT, layout, write)
 build_library(layout, write)
 build_lab(layout, write)
+
+build_guide(layout,write)

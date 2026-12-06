@@ -104,9 +104,11 @@ ligo|Первая гравитационная волна|Небо|14 сентя
 '''
 
 from new_library import NEW
+from more_library import MORE
+from next_library import NEXT
 
 LIBRARY = []
-for entry in (RAW.strip()+'\n\n'+NEW.strip()).split('\n\n'):
+for entry in (RAW.strip()+'\n\n'+NEW.strip()+'\n\n'+MORE.strip()+'\n\n'+NEXT.strip()).split('\n\n'):
     heading,*sections = entry.splitlines()
     LIBRARY.append((*heading.split('|'), [tuple(section.split('|',1)) for section in sections]))
 assert len({row[0] for row in LIBRARY}) == len(LIBRARY)
