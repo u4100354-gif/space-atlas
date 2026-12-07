@@ -35,3 +35,10 @@
 @media(max-width:680px){.lab-grid{grid-template-columns:minmax(0,1fr)}}
 .term h2{font-size:clamp(22px,3vw,32px);margin:10px 0}.term p{line-height:1.6}.term[hidden],.quiz-explanation[hidden]{display:none}.quiz-question legend{padding:0 8px;font-weight:600}.quiz-question label{display:block;padding:10px 0;cursor:pointer}.quiz-question input{accent-color:#a9d9d2}.quiz-question[data-result=yes]{border-color:#8fcdb4}.quiz-question[data-result=no]{border-color:#ec906e}.quiz-explanation{line-height:1.6;color:#eee2ef}#quiz-score{font-size:24px;color:#a9d9d2}.term{scroll-margin-top:100px}.term:target{border-color:#a9d9d2}
 .footer-inner{flex-wrap:wrap;gap:14px 22px}.quiz-question{min-inline-size:0}.quiz-question legend{max-width:100%;overflow-wrap:anywhere}.term{overflow-wrap:anywhere}
+
+/* Sagan’s reflection beside the Voyager archive frame. */
+.photo-quote{margin-block:20px 8px;padding-inline-start:16px;border-inline-start:2px solid var(--chapter,#d5a688)}
+.photo-quote blockquote{margin:12px 0 0;color:var(--ink);font-family:var(--serif)}
+.photo-quote summary{cursor:pointer;padding-block:8px;color:var(--chapter,#d5a688)}
+.photo-grid .photo-quote p:not(.section-index){margin-block:8px 4px}
+.photo-quote-credit{color:var(--muted);font-size:14px;line-height:1.5}
