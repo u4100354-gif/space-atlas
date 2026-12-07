@@ -36,9 +36,17 @@
 .term h2{font-size:clamp(22px,3vw,32px);margin:10px 0}.term p{line-height:1.6}.term[hidden],.quiz-explanation[hidden]{display:none}.quiz-question legend{padding:0 8px;font-weight:600}.quiz-question label{display:block;padding:10px 0;cursor:pointer}.quiz-question input{accent-color:#a9d9d2}.quiz-question[data-result=yes]{border-color:#8fcdb4}.quiz-question[data-result=no]{border-color:#ec906e}.quiz-explanation{line-height:1.6;color:#eee2ef}#quiz-score{font-size:24px;color:#a9d9d2}.term{scroll-margin-top:100px}.term:target{border-color:#a9d9d2}
 .footer-inner{flex-wrap:wrap;gap:14px 22px}.quiz-question{min-inline-size:0}.quiz-question legend{max-width:100%;overflow-wrap:anywhere}.term{overflow-wrap:anywhere}
 
-/* Sagan’s reflection beside the Voyager archive frame. */
-.photo-quote{margin-block:20px 8px;padding-inline-start:16px;border-inline-start:2px solid var(--chapter,#d5a688)}
-.photo-quote blockquote{margin:12px 0 0;color:var(--ink);font-family:var(--serif)}
-.photo-quote summary{cursor:pointer;padding-block:8px;color:var(--chapter,#d5a688)}
-.photo-grid .photo-quote p:not(.section-index){margin-block:8px 4px}
-.photo-quote-credit{color:var(--muted);font-size:14px;line-height:1.5}
+/* Voyager: a reading-width quotation and uncropped archival photography. */
+.voyager-quote,.voyager-gallery{scroll-margin-top:90px}
+.voyager-quote-inner{max-inline-size:76ch;margin-inline:auto;padding:clamp(18px,5vw,56px);border:1px solid var(--line);border-radius:10px;background:#19151d}
+.voyager-quote h2,.voyager-gallery h2{font-size:clamp(29px,5vw,60px);line-height:1.05;overflow-wrap:break-word}
+.voyager-quote blockquote{margin:clamp(18px,4vw,36px) 0 0;padding-inline-start:clamp(12px,3vw,26px);border-inline-start:2px solid var(--chapter);color:var(--reading);font:clamp(17px,1.8vw,21px)/1.65 var(--serif)}
+.voyager-quote blockquote p{margin:0 0 1em}.voyager-quote blockquote p:last-child{margin-bottom:0}
+.voyager-quote-credit{margin:22px 0 0;color:var(--muted);font-size:15px;line-height:1.6}
+.voyager-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.voyager-card{min-width:0;border:1px solid var(--line);border-radius:8px;background:#19151d;overflow:hidden}
+.voyager-card figure{margin:0;padding:8px}.voyager-card img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.voyager-card figcaption{padding:8px 5px 0;color:var(--muted);font:11px/1.5 var(--mono)}
+.voyager-card .photo-open{block-size:clamp(170px,23vw,255px)}
+.voyager-card-body{padding:12px clamp(14px,2vw,22px) 20px}.voyager-card-body h3{margin:8px 0;font:clamp(23px,3vw,35px)/1.15 var(--serif)}.voyager-card-body p:not(.section-index){color:var(--reading);line-height:1.6}.voyager-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px}.voyager-further{margin:24px 0 0}
+@media(max-width:760px){.voyager-grid{grid-template-columns:minmax(0,1fr)}.voyager-card .photo-open{block-size:clamp(175px,60vw,260px)}}

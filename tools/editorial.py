@@ -35,11 +35,9 @@ SAGAN_QUOTE_RU = (
     'Говорят, что астрономия учит смирению и закаляет характер. Пожалуй, ничто не показывает нелепость человеческого самомнения лучше, чем этот снимок нашего крошечного мира издалека. Для меня он подчёркивает нашу ответственность: быть добрее друг к другу, беречь и любить бледную голубую точку — единственный дом, который мы когда-либо знали.',
 )
 
-def photo_quote(slug):
-    if slug != 'voyager-1':
-        return ''
+def voyager_quote():
     paragraphs = ''.join(f'<p>{e(text)}</p>' for text in SAGAN_QUOTE_RU)
-    return f'''<div class="photo-quote"><p>«Взгляните ещё раз на эту точку. Это здесь. Это наш дом. Это мы».</p><details><summary>Читать полный отрывок</summary><blockquote cite="{SAGAN_SOURCE}">{paragraphs}</blockquote></details><div class="photo-quote-credit">— Карл Саган, <cite>«Бледная голубая точка»</cite> (1994) · Перевод · <a class="text-link" href="{SAGAN_SOURCE}" hreflang="en">Английский оригинал ↗</a></div></div>'''
+    return f'''<section id="sagan-quote" class="chapter-block voyager-quote" aria-labelledby="sagan-title"><div class="wrap"><div class="voyager-quote-inner"><p class="section-index"><span>1994</span> / ИЗ КНИГИ</p><h2 id="sagan-title">Бледная голубая точка<span class="period">.</span></h2><blockquote cite="{SAGAN_SOURCE}">{paragraphs}</blockquote><p class="voyager-quote-credit">Карл Саган · <cite>«Бледная голубая точка»</cite><br>Русский перевод · <a class="text-link" href="{SAGAN_SOURCE}" hreflang="en">Английский оригинал ↗</a></p></div></div></section>'''
 
 def photo_block(slug):
     entry = photo(slug)
@@ -47,7 +45,7 @@ def photo_block(slug):
         return ''
     filename,title,caption,ident,credit,w,h = entry
     url = 'https://images.nasa.gov/details/'+ident
-    return f'''<section id="archive-frame" class="chapter-photo" aria-labelledby="frame-title"><div class="wrap photo-grid"><figure><a class="photo-open" href="../assets/photos/{filename}" aria-label="Открыть изображение: {e(title)}"><img src="../assets/photos/{filename}" alt="{e(title)}" width="{w}" height="{h}" loading="lazy" decoding="async"></a><figcaption>{e(credit)} · {e(ident)}</figcaption></figure><div><p class="section-index"><span>✦</span> / АРХИВНЫЙ МАТЕРИАЛ</p><h2 id="frame-title">{e(title)}<span class="period">.</span></h2><p>{e(caption)}</p>{photo_quote(slug)}<a class="text-link" href="{e(url)}" target="_blank" rel="noopener noreferrer">Открыть карточку в архиве NASA ↗</a></div></div></section>'''
+    return f'''<section id="archive-frame" class="chapter-photo" aria-labelledby="frame-title"><div class="wrap photo-grid"><figure><a class="photo-open" href="../assets/photos/{filename}" aria-label="Открыть изображение: {e(title)}"><img src="../assets/photos/{filename}" alt="{e(title)}" width="{w}" height="{h}" loading="lazy" decoding="async"></a><figcaption>{e(credit)} · {e(ident)}</figcaption></figure><div><p class="section-index"><span>✦</span> / АРХИВНЫЙ МАТЕРИАЛ</p><h2 id="frame-title">{e(title)}<span class="period">.</span></h2><p>{e(caption)}</p><a class="text-link" href="{e(url)}" target="_blank" rel="noopener noreferrer">Открыть карточку в архиве NASA ↗</a></div></div></section>'''
 
 def context_block(slug):
     rows = CONTEXT.get(slug, [])

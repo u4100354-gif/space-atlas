@@ -55,5 +55,14 @@ for slug, record in meta.items():
     assert jpeg.read_bytes().startswith(b'\xff\xd8'), jpeg
     page = next(p for p in editorial if p.stem == slug)
     assert f"https://images.nasa.gov/details/{record['id']}" in pages[page].links
+from voyager import FRAMES
+voyager_page = pages[root/'events/voyager-1.html']
+assert {'sagan-quote', 'voyager-gallery'} <= voyager_page.ids
+for planet, filename, width, height, ident, *_ in FRAMES:
+    assert width > 0 and height > 0
+    assert (root/'assets/photos'/filename).read_bytes().startswith(b'\xff\xd8')
+    assert f'../assets/photos/{filename}' in voyager_page.links
+    assert f'https://photojournal.jpl.nasa.gov/catalog/{ident}' in voyager_page.links
+    assert '../events/voyager-1.html#voyager-gallery' in pages[root/f'planets/{planet}.html'].links
 print(f'OK: {len(editorial)} editorial articles, {len(meta)} archive features with source links.')
 print(f'OK: {len(pages)} pages, {len(index)} search entries, 19 expanded articles, valid local links and SVG.')
