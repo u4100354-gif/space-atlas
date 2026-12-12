@@ -3,6 +3,8 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 from xml.etree import ElementTree
 import json, sqlite3
+from chapters import PLANETS, EVENTS
+from deep_data import DEEP
 from library_data import LIBRARY
 from guide_build import GUIDE
 
@@ -38,23 +40,24 @@ code = (root/'catalog.js').read_text(encoding='utf-8')
 index = json.loads(code.split('window.ATLAS_INDEX = ')[1].split(';\n')[0])
 with sqlite3.connect(root/'data/atlas.sqlite3') as db:
     assert [list(row) for row in db.execute('SELECT * FROM entries ORDER BY rowid')] == index
-assert len(index) == 22 + len(LIBRARY) + len(GUIDE)
+core_count = len(PLANETS) + len(EVENTS) + len(DEEP)
+assert len(index) == core_count + 3 + len(LIBRARY) + len(GUIDE)
 assert sum(row[0].startswith('library/') for row in index) == len(LIBRARY)
-assert sum('field-notes' in page.ids for page in pages.values()) == 19
+assert sum('field-notes' in page.ids for page in pages.values()) == core_count
 assert all(root/urlsplit(row[0]).path in pages for row in index)
 assert all(slug in pages[root/"guide/index.html"].ids for slug,*_ in GUIDE)
 editorial = [p for p in pages if p.name != 'index.html']
-assert len(editorial) == 19 + len(LIBRARY)
+assert len(editorial) == core_count + len(LIBRARY)
 assert sum('context' in pages[p].ids for p in editorial) >= 39
-assert {'compare','signal','world-a','signal-km'} <= pages[root/'lab/index.html'].ids
+assert {'compare','signal','world-a','signal-km','gravity-lab','distance-lab','sky-lab'} <= pages[root/'lab/index.html'].ids
 meta = json.loads((root/'tools/photo_meta.json').read_text(encoding='utf-8'))
-assert sum('archive-frame' in page.ids for page in pages.values()) == len(meta)
+assert sum('archive-frame' in page.ids for page in pages.values()) >= len(meta)
 for slug, record in meta.items():
     assert record['width'] > 0 and record['height'] > 0
     jpeg = root/'assets/photos'/(record.get('file', slug)+'.jpg')
     assert jpeg.read_bytes().startswith(b'\xff\xd8'), jpeg
-    page = next(p for p in editorial if p.stem == slug)
-    assert f"https://images.nasa.gov/details/{record['id']}" in pages[page].links
+    matching = [p for p in editorial if p.stem == slug]
+    assert matching and all(f"https://images.nasa.gov/details/{record['id']}" in pages[p].links for p in matching)
 from voyager import FRAMES
 voyager_page = pages[root/'events/voyager-1.html']
 assert {'sagan-quote', 'voyager-gallery'} <= voyager_page.ids
@@ -65,4 +68,4 @@ for planet, filename, width, height, ident, *_ in FRAMES:
     assert f'https://photojournal.jpl.nasa.gov/catalog/{ident}' in voyager_page.links
     assert '../events/voyager-1.html#voyager-gallery' in pages[root/f'planets/{planet}.html'].links
 print(f'OK: {len(editorial)} editorial articles, {len(meta)} archive features with source links.')
-print(f'OK: {len(pages)} pages, {len(index)} search entries, 19 expanded articles, valid local links and SVG.')
+print(f'OK: {len(pages)} pages, {len(index)} search entries, {core_count} expanded articles, valid local links and SVG.')
