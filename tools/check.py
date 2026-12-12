@@ -20,7 +20,7 @@ class Page(HTMLParser):
         self.links.extend(a[key] for key in ('href','src') if key in a)
 
 root = Path(__file__).resolve().parents[1]
-paths = [root/'index.html']+[p for folder in ('deep','events','orbits','planets','library','lab','guide','quiz') for p in (root/folder).glob('*.html')]
+paths = [root/'index.html']+[p for folder in ('deep','events','orbits','planets','library','lab','guide','quiz','gallery') for p in (root/folder).glob('*.html')]
 pages = {p:Page(p) for p in paths}
 for p, page in pages.items():
     assert page.h1 == 1, p
@@ -38,7 +38,7 @@ code = (root/'catalog.js').read_text(encoding='utf-8')
 index = json.loads(code.split('window.ATLAS_INDEX = ')[1].split(';\n')[0])
 with sqlite3.connect(root/'data/atlas.sqlite3') as db:
     assert [list(row) for row in db.execute('SELECT * FROM entries ORDER BY rowid')] == index
-assert len(index) == 22 + len(LIBRARY) + len(GUIDE)
+assert len(index) == 23 + len(LIBRARY) + len(GUIDE)
 assert sum(row[0].startswith('library/') for row in index) == len(LIBRARY)
 assert sum('field-notes' in page.ids for page in pages.values()) == 19
 assert all(root/urlsplit(row[0]).path in pages for row in index)
@@ -46,6 +46,10 @@ assert all(slug in pages[root/"guide/index.html"].ids for slug,*_ in GUIDE)
 editorial = [p for p in pages if p.name != 'index.html']
 assert len(editorial) == 19 + len(LIBRARY)
 assert sum('context' in pages[p].ids for p in editorial) >= 39
+gallery = pages[root/'gallery/index.html']
+assert {'frame-viewer','frame-title','shelf-status'} <= gallery.ids
+assert all(any(link.endswith('observatory.css') for link in page.links) for page in pages.values())
+assert {'lab-preview', 'guide-preview'} <= pages[root/'index.html'].ids
 assert {'compare','signal','world-a','signal-km'} <= pages[root/'lab/index.html'].ids
 meta = json.loads((root/'tools/photo_meta.json').read_text(encoding='utf-8'))
 assert sum('archive-frame' in page.ids for page in pages.values()) == len(meta)
@@ -55,6 +59,15 @@ for slug, record in meta.items():
     assert jpeg.read_bytes().startswith(b'\xff\xd8'), jpeg
     page = next(p for p in editorial if p.stem == slug)
     assert f"https://images.nasa.gov/details/{record['id']}" in pages[page].links
+from observatory import frames
+from chapters import PLANETS, EVENTS
+from deep_data import DEEP
+photos = frames(PLANETS, EVENTS, DEEP, LIBRARY)
+assert len({row[0] for row in photos}) == len(photos)
+for filename, title, caption, credit, w, h, source, chapter, group in photos:
+    assert f'../assets/photos/{filename}' in gallery.links
+    assert f'../{chapter}' in gallery.links
+    assert source in gallery.links
 from voyager import FRAMES
 voyager_page = pages[root/'events/voyager-1.html']
 assert {'sagan-quote', 'voyager-gallery'} <= voyager_page.ids

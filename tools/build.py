@@ -11,9 +11,11 @@ from guide_build import build_guide, GUIDE
 from fieldnotes import notes
 from editorial import card_image, context_block, photo_block, photo, voyager_quote
 from voyager import voyager_gallery
+from deep_data import DEEP
+from observatory import header, footer, frames, home, gallery
 
 ROOT = Path(__file__).resolve().parents[1]
-for directory in ('deep','orbits','data','library','lab','guide','quiz'):
+for directory in ('deep','orbits','data','library','lab','guide','quiz','gallery'):
     (ROOT / directory).mkdir(exist_ok=True)
 def write(path, text):
     (ROOT / path).write_text(text, encoding='utf-8')
@@ -54,13 +56,14 @@ for i,(slug,_,_,color,*rest) in enumerate(PLANETS):
 def brand(prefix):
     return f'<a class="brand" href="{prefix}index.html" aria-label="Атлас космоса — на главную"><img src="{prefix}assets/mark.svg" alt="" width="36" height="36"><span>АТЛАС<span class="brand-sub">КОСМОСА</span></span></a>'
 
-def layout(title, description, content, prefix, color, script=False):
+def layout(title, description, content, prefix, color, script=False, current=None):
+    is_home = current == "home"
     return f'''<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100e0f"><meta name="description" content="{e(description)}"><title>{e(title)} — Атлас космоса</title><link rel="icon" href="{prefix}assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}site.css"><link rel="stylesheet" href="{prefix}chapters.css"><link rel="stylesheet" href="{prefix}experience.css"><link rel="stylesheet" href="{prefix}edition.css">{'<script defer src="../lab.js"></script>' if 'data-scale-lab' in content else ''}<script defer src="{prefix}catalog.js"></script><script defer src="{prefix}experience.js" data-root="{prefix}"></script>{f'<script defer src="{prefix}chapter.js"></script>' if script else ''}</head>
-<body class="archive-page" style="--chapter:{color}"><a class="skip" href="#main">К содержанию</a>
-<header class="header" id="top"><div class="wrap bar">{brand(prefix)}<nav aria-label="Разделы"><a href="{prefix}index.html#planets">Планеты</a><a href="{prefix}events/index.html">События</a><a href="{prefix}deep/index.html">Горизонты</a><a href="{prefix}orbits/index.html">Орбиты</a><a href="{prefix}library/index.html">Библиотека</a></nav><button type="button" class="header-cta search-trigger" data-search>⌕ <span>Поиск</span></button></div></header>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090c16"><meta name="description" content="{e(description)}"><title>{e(title)} — Атлас космоса</title><link rel="icon" href="{prefix}assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}site.css"><link rel="stylesheet" href="{prefix}chapters.css"><link rel="stylesheet" href="{prefix}experience.css"><link rel="stylesheet" href="{prefix}edition.css"><link rel="stylesheet" href="{prefix}observatory.css">{'<script defer src="../lab.js"></script>' if 'data-scale-lab' in content else ''}<script defer src="{prefix}catalog.js"></script><script defer src="{prefix}experience.js" data-root="{prefix}"></script>{f'<script defer src="{prefix}chapter.js"></script>' if script else ''}{f'<script defer src="{prefix}atlas.js"></script>' if is_home else ''}</head>
+<body class="{'atlas-home' if is_home else 'archive-page'}" style="--chapter:{color}"><a class="skip" href="#main">К содержанию</a>
+{header(prefix, brand, current)}
 <main id="main">{content}</main>
-<footer><div class="wrap footer-inner">{brand(prefix)}<a href="{prefix}lab/index.html">Лаборатория ↗</a><a href="{prefix}guide/index.html">Словарь ↗</a><a href="{prefix}quiz/index.html">Викторина ↗</a><a href="#top">К началу ↑</a></div></footer></body></html>'''
+{footer(prefix, brand)}</body></html>'''
 
 def hero(kind, code, name, title, desc, slug, stats):
     trail= '<a href="../index.html#planets">Планеты</a>' if kind=='ПЛАНЕТА' else '<a href="index.html">События</a>'
@@ -101,7 +104,7 @@ for i,(slug,name,eng,color,title,desc,stats,features,mission,report,question,ans
     initial=f'{70*gravity:.1f}'.replace('.',',').removesuffix(',0')
     calculator=f'''<div class="scale-panel"><label for="weight">Ваша масса: <output id="earth-mass" for="weight">70 кг</output></label><input id="weight" type="range" min="20" max="150" value="70" data-gravity="{gravity}"><p class="scale-result"><span>ПОКАЗАНИЕ ВЕСОВ</span><output id="local-weight" for="weight">{initial} кгс</output></p><p>Масса не меняется. Примерное показание весов зависит от местной силы тяжести. Для гигантов расчёт берёт условный уровень облаков: поставить там весы нельзя.</p></div>'''
     c=block('gravity','03','ЛАБОРАТОРИЯ','Вес на этом мире',calculator)
-    write(f'planets/{slug}.html',layout(name,desc,intro+nav+photo_block(slug)+a+b+c+notes(slug)+context_block(slug)+onward(PLANETS,i,'../index.html#planets','Все планеты'),'../',color,True))
+    write(f'planets/{slug}.html',layout(name,desc,intro+nav+photo_block(slug)+a+b+c+notes(slug)+context_block(slug)+onward(PLANETS,i,'../index.html#planets','Все планеты'),'../',color,True,current='index.html#planets'))
 
 def event_card(row, prefix):
     slug,name,date,year,color,title,*_=row
@@ -117,44 +120,17 @@ for i,(slug,name,date,year,color,title,desc,stats,steps,legacy,url) in enumerate
     bridge = f'<p><a class="text-link" href="../planets/{"saturn" if slug=="voyager-1" else "earth"}.html">Из каталога: {"Сатурн" if slug=="voyager-1" else "Земля"} ↗</a></p>' if slug in ('voyager-1','sputnik','vostok-1') else ''
     b=block('legacy','02','ПОСЛЕ МИССИИ','Что изменилось',''.join(f'<article class="feature"><span>{j:02d}</span><div><h3>{title}</h3><p>{text}</p></div></article>' for j,(title,text) in enumerate(legacy,1))+bridge+source(url))
     feature = voyager_quote()+voyager_gallery() if extras else ''
-    write(f'events/{slug}.html',layout(name,desc,intro+nav+photo_block(slug)+feature+a+b+notes(slug)+context_block(slug)+onward(EVENTS,i,'index.html','Все события'),'../',color))
+    write(f'events/{slug}.html',layout(name,desc,intro+nav+photo_block(slug)+feature+a+b+notes(slug)+context_block(slug)+onward(EVENTS,i,'index.html','Все события'),'../',color,current='events'))
 
 archive='''<section class="chapter-hero archive-hero"><div class="wrap"><nav class="crumb" aria-label="Хлебные крошки"><a href="../index.html">Атлас</a><span>/</span><span aria-current="page">События</span></nav><div class="chapter-lead"><div><p class="section-index"><span>02</span> / АРХИВ СОБЫТИЙ</p><h1>Следы<br>человечества<span class="period">.</span></h1><p class="chapter-intro">От первого радиосигнала с орбиты до зеркала, которое ловит древний свет галактик. Шесть глав о том, как мы учились работать за пределами Земли.</p></div><figure class="chapter-image"><img src="../assets/jwst.svg" alt=""><figcaption>2021 / ИНФРАКРАСНАЯ ОБСЕРВАТОРИЯ</figcaption></figure></div></div></section>'''
 archive+='<section class="section" aria-labelledby="archive-title"><div class="wrap"><p class="section-index"><span>06</span> / ГЛАВ В ХРОНИКЕ</p><h2 id="archive-title">События по годам<span class="period">.</span></h2><div class="event-grid archive-grid">'+''.join(event_card(row,'') for row in EVENTS)+'</div></div></section>'
-write('events/index.html', layout('События','Шесть глав из истории освоения космоса.',archive,'../','#e3bc70'))
+write('events/index.html', layout('События','Шесть глав из истории освоения космоса.',archive,'../','#e3bc70',current='events'))
 
-home=(ROOT/'index.html').read_text(encoding='utf-8')
-import re
 planet_cards=''.join(f'<a class="planet-card" data-group="{"rock" if i<4 else "giant"}" href="planets/{slug}.html"><span class="card-code">{i+1:02d} / {eng}</span><span class="planet-art" style="--glow:{color}18"><img src="assets/{slug}.svg" alt=""></span><span class="card-bottom"><strong>{name}</strong><span aria-hidden="true">↗</span></span><span class="card-type">{"Каменистая планета" if i<4 else "Газовый гигант" if i<6 else "Ледяной гигант"}</span></a>' for i,(slug,name,eng,color,*_) in enumerate(PLANETS))
-home=re.sub(r'(<div class="planet-grid" id="planet-grid">).*?(</div>)',lambda m:m[1]+planet_cards+m[2],home,flags=re.S)
-events='''<section class="section missions" id="missions" aria-labelledby="mission-title"><div class="wrap"><p class="section-index"><span>02</span> / АРХИВ СОБЫТИЙ</p><div class="section-head"><div><h2 id="mission-title">Следы человечества<span class="period">.</span></h2><p>Моменты, когда человечество впервые сделало то, что казалось невозможным.</p></div><a class="header-cta" href="events/index.html">Все 6 событий <span aria-hidden="true">↗</span></a></div><div class="event-grid">'''+''.join(event_card(EVENTS[i],'events/') for i in (2,3,5))+'</div></div></section>'
-home=re.sub(r'<section class="section missions".*?</section>',lambda _:events,home,flags=re.S)
-home=home.replace('<a href="#missions">Миссии</a>','<a href="events/index.html">События</a>').replace('<dialog id="planet-dialog" aria-labelledby="dialog-title"><button class="close" type="button" aria-label="Закрыть карточку">×</button><div id="dialog-body"></div></dialog>\n','')
-if 'href="chapters.css"' not in home: home=home.replace('<script defer src="atlas.js">','<link rel="stylesheet" href="chapters.css"><script defer src="atlas.js">')
-if 'experience.css' not in home:
-    home=home.replace('</head>','<link rel="stylesheet" href="experience.css"><script defer src="catalog.js"></script><script defer src="experience.js" data-root="./"></script></head>')
-home=home.replace('<a href="#about">Об атласе</a>', '<a href="deep/index.html">Горизонты</a><a href="orbits/index.html">Орбиты</a>')
-home=home.replace('<a class="header-cta" href="#planets">Открыть атлас <span aria-hidden="true">↗</span></a>', '<button type="button" class="header-cta search-trigger" data-search>⌕ <span>Поиск</span></button>')
-home=home.replace('ВЫПУСК 01', 'ВЫПУСК 02').replace('01 <i></i> 03','01 <i></i> 04')
-showcase = '''<section class="section showcase" id="explore" aria-labelledby="explore-title"><div class="wrap"><p class="section-index"><span>03</span> / НОВЫЕ МАРШРУТЫ</p><div class="section-head"><div><h2 id="explore-title">Куда дальше<span class="period">.</span></h2><p>Останьтесь у Солнца, чтобы изучить орбиты, или отправьтесь гораздо дальше.</p></div></div><div class="showcase-grid"><a class="showcase-tile" href="orbits/index.html" style="--chapter:#a9d9d2"><div class="showcase-art" aria-hidden="true"><svg viewBox="0 0 500 240"><g fill="none" stroke="currentColor"><ellipse cx="250" cy="120" rx="200" ry="76"/><ellipse cx="250" cy="120" rx="158" ry="61"/><ellipse cx="250" cy="120" rx="115" ry="44"/><ellipse cx="250" cy="120" rx="70" ry="26"/></g><g fill="currentColor"><circle cx="250" cy="120" r="9"/><circle cx="181" cy="121" r="5"/><circle cx="342" cy="145" r="6"/><circle cx="390" cy="90" r="4"/><circle cx="300" cy="194" r="7"/></g></svg></div><span class="card-code">ЛАБОРАТОРИЯ / ИНТЕРАКТИВ</span><strong>Механика неба <span aria-hidden="true">↗</span></strong><span>Запустите часы и посмотрите, как движутся восемь планет.</span></a><a class="showcase-tile" href="deep/index.html" style="--chapter:#b7b9fd"><img class="showcase-art" src="assets/andromeda.svg" alt=""><span class="card-code">ГОРИЗОНТЫ / 05 ГЛАВ</span><strong>Дальше планет <span aria-hidden="true">↗</span></strong><span>От кратеров Луны до кольца вокруг чёрной дыры M87*.</span></a></div></div></section>'''
-if 'id="explore"' not in home: home=home.replace('<section class="section about"',showcase+'\n<section class="section about"')
-home=home.replace('03</span> / ОБ АТЛАСЕ','04</span> / ОБ АТЛАСЕ')
-if 'edition.css' not in home:
-    home=home.replace('</head>','<link rel="stylesheet" href="edition.css"></head>')
-    home=home.replace('>Орбиты</a></nav>','>Орбиты</a><a href="library/index.html">Библиотека</a></nav>')
-    home=home.replace('ВЫПУСК 02','ВЫПУСК 03').replace('01 <i></i> 04','01 <i></i> 05').replace('04</span> / ОБ АТЛАСЕ','05</span> / ОБ АТЛАСЕ')
-    home=home.replace('<section class="section about"','''<section class="section edition" id="library-preview"><div class="wrap edition-panel"><div><p class="section-index"><span>04</span> / НОВЫЙ ТОМ</p><h2>У космоса есть история<span class="period">.</span></h2><p>Двадцать самостоятельных статей о мирах, полётах и ночном небе. Узнайте, как нашли океан подо льдом и как измерили дрожь пространства.</p><a class="button" href="library/index.html">Открыть библиотеку ↗</a></div><img src="assets/library-europa.svg" alt="" loading="lazy" decoding="async"></div></section><section class="section about"''')
-home=re.sub(r'Двадцать самостоятельных статей о мирах, полётах и ночном небе\.|\d+ самостоятельных статей о мирах, полётах и ночном небе\.',f'{len(LIBRARY)} самостоятельных статей о мирах, полётах и ночном небе.',home)
-if 'id="lab-preview"' not in home:
-    teaser = '<section class="section" id="lab-preview"><div class="wrap edition-panel"><div><p class="section-index"><span>05</span> / ПРАКТИКУМ</p><h2>Космос в цифрах<span class="period">.</span></h2><p class="chapter-intro">Сравните размеры Земли и Луны, а затем узнайте, сколько пришлось бы ждать ответа с Марса. Оба инструмента работают без регистрации.</p><a class="button" href="lab/index.html">Открыть лабораторию ↗</a></div><img src="assets/library-ganymede.svg" alt="" loading="lazy" decoding="async"></div></section>'
-    home=home.replace('<section class="section about"',teaser+'<section class="section about"').replace('05</span> / ОБ АТЛАСЕ','06</span> / ОБ АТЛАСЕ').replace('01 <i></i> 05','01 <i></i> 06').replace('ВЫПУСК 03','ВЫПУСК 04')
-if 'id="guide-preview"' not in home:
-    home=home.replace('<section class="section about"',f'<section class="section" id="guide-preview"><div class="wrap edition-panel"><div><p class="section-index"><span>06</span> / СПРАВОЧНИК</p><h2>Говорите на языке космоса<span class="period">.</span></h2><p>{len(GUIDE)} терминов с объяснениями и викторина для самопроверки.</p><div class="lab-nav"><a class="button" href="guide/index.html">Словарь ↗</a><a class="button" href="quiz/index.html">Викторина ↗</a></div></div><img src="assets/library-lensing.svg" alt="" loading="lazy"></div></section><section class="section about"').replace('06</span> / ОБ АТЛАСЕ','07</span> / ОБ АТЛАСЕ')
-home=re.sub(r'\d+ терминов с объяснениями и викторина',f'{len(GUIDE)} терминов с объяснениями и викторина',home)
-home=home.replace('ВЫПУСК 04','ВЫПУСК 05').replace('01 <i></i> 06','01 <i></i> 07')
-write('index.html',home)
+photos = frames(PLANETS, EVENTS, DEEP, LIBRARY)
+home(layout,write,planet_cards,''.join(event_card(EVENTS[i],'events/') for i in (2,3,5)),LIBRARY,photos)
+gallery(layout,write,photos)
 build_extra(ROOT, layout, write)
 build_library(layout, write)
 build_lab(layout, write)
-
 build_guide(layout,write)
