@@ -2,7 +2,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 from xml.etree import ElementTree
-import json, sqlite3
+import json, re, sqlite3
 from library_data import LIBRARY
 from guide_build import GUIDE
 
@@ -18,6 +18,8 @@ class Page(HTMLParser):
             assert a['id'] not in self.ids, a['id']
             self.ids.add(a['id'])
         self.links.extend(a[key] for key in ('href','src') if key in a)
+        if 'srcset' in a:
+            self.links.extend(candidate.split()[0] for candidate in a['srcset'].split(','))
 
 root = Path(__file__).resolve().parents[1]
 paths = [root/'index.html']+[p for folder in ('deep','events','orbits','planets','library','lab','guide','quiz','gallery') for p in (root/folder).glob('*.html')]
@@ -32,8 +34,23 @@ for p, page in pages.items():
         dest = (p.parent/unquote(u.path)).resolve() if u.path else p
         assert dest.is_file(), (p, link)
         assert not u.fragment or unquote(u.fragment) in pages[dest].ids, (p, link)
-for p in (root/'assets').glob('*.svg'):
-    ElementTree.parse(p)
+svg_paths = sorted((root/'assets').glob('*.svg'))
+for p in svg_paths:
+    svg = ElementTree.parse(p).getroot()
+    assert svg.tag == '{http://www.w3.org/2000/svg}svg' and svg.get('viewBox'), p
+    ids = [node.get('id') for node in svg.iter() if 'id' in node.attrib]
+    assert len(ids) == len(set(ids)), (p, 'duplicate SVG IDs')
+    for node in svg.iter():
+        for attr, value in node.attrib.items():
+            refs = re.findall(r'url\(#([^\s)]+)\)', value)
+            if attr.rsplit('}', 1)[-1] == 'href':
+                assert value.startswith('#'), (p, 'non-local SVG reference', value)
+                refs.append(value[1:])
+            assert all(ref in ids for ref in refs), (p, 'unresolved SVG reference', refs)
+for filename, maximum in (('black-hole-cover.webp', 120_000), ('black-hole-cover-small.webp', 45_000)):
+    cover = (root/'assets'/filename).read_bytes()
+    assert cover[:4] == b'RIFF' and cover[8:12] == b'WEBP' and len(cover) <= maximum, filename
+print(f'OK: {len(svg_paths)} standalone SVG illustrations and two responsive WebP covers.')
 code = (root/'catalog.js').read_text(encoding='utf-8')
 index = json.loads(code.split('window.ATLAS_INDEX = ')[1].split(';\n')[0])
 with sqlite3.connect(root/'data/atlas.sqlite3') as db:
