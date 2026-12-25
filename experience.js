@@ -3,13 +3,150 @@
   const root = document.currentScript.dataset.root;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const number = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:2});
+
+  function highlightNav() {
+    const path = location.pathname;
+    const links = [...document.querySelectorAll('.header nav a')];
+    for (const a of links) {
+      const href = a.getAttribute('href') || '';
+      if (href.includes('events/') && path.includes('/events/')) a.classList.add('is-active');
+      else if (href.includes('deep/') && path.includes('/deep/')) a.classList.add('is-active');
+      else if (href.includes('orbits/') && path.includes('/orbits/')) a.classList.add('is-active');
+      else if (href.includes('library/') && path.includes('/library/')) a.classList.add('is-active');
+      else if (href.includes('lab/') && path.includes('/lab/')) a.classList.add('is-active');
+      else if (href.includes('#planets') && path.includes('/planets/')) a.classList.add('is-active');
+    }
+  }
+
+  function initStarfield() {
+    const host = document.querySelector('.hero, .chapter-hero');
+    if (!host) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'starfield-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    host.prepend(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const palette = ['#f4efe6', '#d8e4ff', '#ffd9b8', '#b8ccff', '#ffffff'];
+    let stars = [], w = 0, h = 0, mx = 0, my = 0, tx = 0, ty = 0;
+
+    function resize() {
+      const rect = host.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(1, Math.floor(rect.width));
+      h = Math.max(1, Math.floor(rect.height));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(160, Math.max(55, Math.floor((w * h) / 7800)));
+      stars = Array.from({length: count}, (_, i) => {
+        const seed = (i * 9301 + 49297) % 233280;
+        const r1 = seed / 233280;
+        const r2 = ((seed * 7 + 131) % 233280) / 233280;
+        const r3 = ((seed * 13 + 733) % 233280) / 233280;
+        return {
+          x: r1 * w,
+          y: r2 * h,
+          r: 0.45 + r3 * 1.35,
+          base: 0.18 + r3 * 0.58,
+          phase: r1 * Math.PI * 2,
+          speed: 0.4 + r2 * 1.1,
+          depth: 0.25 + r3 * 0.9,
+          color: palette[i % palette.length]
+        };
+      });
+      draw(0);
+    }
+
+    function draw(time) {
+      ctx.clearRect(0, 0, w, h);
+      mx += (tx - mx) * 0.06;
+      my += (ty - my) * 0.06;
+      const t = time * 0.001;
+      for (const s of stars) {
+        const alpha = reduced.matches
+          ? s.base
+          : Math.max(0.08, Math.min(0.95, s.base + Math.sin(t * s.speed + s.phase) * 0.24));
+        const px = s.x + mx * s.depth;
+        const py = s.y + my * s.depth;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(px, py, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    let raf = 0;
+    function loop(now) {
+      draw(now);
+      raf = requestAnimationFrame(loop);
+    }
+
+    resize();
+    window.addEventListener('resize', resize, {passive: true});
+    if (!reduced.matches) {
+      if (matchMedia('(pointer: fine)').matches) {
+        host.addEventListener('pointermove', e => {
+          const rect = host.getBoundingClientRect();
+          tx = (e.clientX / rect.width - 0.5) * -18;
+          ty = ((e.clientY - rect.top) / rect.height - 0.5) * -12;
+        }, {passive: true});
+        host.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
+      }
+      raf = requestAnimationFrame(loop);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) cancelAnimationFrame(raf);
+        else raf = requestAnimationFrame(loop);
+      });
+    }
+  }
+
+  function initSpotlights() {
+    if (reduced.matches || !matchMedia('(pointer: fine)').matches) return;
+    const selector = '.planet-card, .event-card, .showcase-tile, .lab-panel';
+    document.addEventListener('pointermove', e => {
+      const card = e.target.closest(selector);
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+      card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+    }, {passive: true});
+  }
+
+  function initReveal() {
+    if (reduced.matches || typeof IntersectionObserver === 'undefined') return;
+    const targets = [...document.querySelectorAll('.section, .chapter-block, .chapter-photo, .edition-panel')];
+    if (!targets.length) return;
+    const io = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
+    }, {rootMargin: '0px 0px -6% 0px', threshold: 0.04});
+    for (const el of targets) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.92) continue;
+      el.classList.add('reveal');
+      io.observe(el);
+    }
+  }
+
   function showSearch() {
     const trigger = document.querySelector('[data-search]');
     if (!trigger || !window.ATLAS_INDEX || typeof HTMLDialogElement === 'undefined') return;
+    if (!trigger.querySelector('kbd')) {
+      const kbd = document.createElement('kbd');
+      kbd.textContent = navigator.platform?.includes('Mac') ? '⌘K' : 'Ctrl K';
+      trigger.append(kbd);
+    }
     const dialog = document.createElement('dialog');
     dialog.className = 'search-dialog';
     dialog.setAttribute('aria-labelledby','search-title');
-    dialog.innerHTML = `<div class="search-head"><p class="section-index"><span>⌕</span> / НАВИГАЦИЯ</p><h2 id="search-title">Найти в атласе<span class="period">.</span></h2><button type="button" class="close" aria-label="Закрыть поиск">×</button><label class="sr-only" for="atlas-query">Поисковый запрос</label><input type="search" id="atlas-query" placeholder="Например, Титан, 1969 или туманность" autocomplete="off"><p class="search-status" role="status"></p></div><ul class="search-results" id="atlas-results"></ul>`;
+    dialog.innerHTML = `<div class="search-head"><p class="section-index"><span>⌕</span> / НАВИГАЦИЯ</p><h2 id="search-title">Найти в атласе<span class="period">.</span></h2><button type="button" class="close" aria-label="Закрыть поиск">×</button><label class="sr-only" for="atlas-query">Поисковый запрос</label><input type="search" id="atlas-query" placeholder="Например, Титан, Кассини, пульсар или 1969" autocomplete="off"><p class="search-status" role="status"></p></div><ul class="search-results" id="atlas-results"></ul>`;
     document.body.append(dialog);
     trigger.setAttribute('aria-haspopup','dialog');
     const field = dialog.querySelector('input');
@@ -41,6 +178,7 @@
     }
     trigger.addEventListener('click',open);
     dialog.querySelector('.close').addEventListener('click',() => dialog.close());
+    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
     dialog.addEventListener('close',() => previous?.focus());
     field.addEventListener('input',render);
     field.addEventListener('keydown',event => {
@@ -54,6 +192,7 @@
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); open(); }
     });
   }
+
   function orbits() {
     const panel = document.querySelector('[data-orbits]');
     if (!panel || !window.ATLAS_ORBITS) return;
@@ -108,6 +247,7 @@
     document.addEventListener('visibilitychange',()=>{if(document.hidden) stop();});
     select(selected); draw();
   }
+
   function motion() {
     const hero = document.querySelector('.hero');
     if (!hero || reduced.matches || !matchMedia('(pointer: fine)').matches) return;
@@ -117,12 +257,13 @@
       const rect = hero.getBoundingClientRect();
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        hero.style.setProperty('--orbit-x', `${(event.clientX / rect.width - .5)*24}px`);
-        hero.style.setProperty('--orbit-y', `${((event.clientY - rect.top) / rect.height - .5)*18}px`);
+        hero.style.setProperty('--orbit-x', `${(event.clientX / rect.width - .5)*22}px`);
+        hero.style.setProperty('--orbit-y', `${((event.clientY - rect.top) / rect.height - .5)*16}px`);
       });
     });
     hero.addEventListener('pointerleave', () => { cancelAnimationFrame(frame); hero.style.removeProperty('--orbit-x'); hero.style.removeProperty('--orbit-y'); });
   }
+
   function library() {
     const buttons = [...document.querySelectorAll('[data-shelf-filter]')];
     const cards = [...document.querySelectorAll('[data-shelf]')];
@@ -135,6 +276,7 @@
       status.textContent = `Показано: ${cards.filter(card => !card.hidden).length} из ${cards.length}`;
     }));
   }
+
   function readingProgress() {
     if (!document.querySelector('.reader, .field-notes')) return;
     const bar = document.createElement('div');
@@ -150,5 +292,14 @@
     window.addEventListener('scroll', schedule, {passive:true});
     window.addEventListener('resize', schedule); update();
   }
-  showSearch(); orbits(); motion(); library(); readingProgress();
+
+  highlightNav();
+  initStarfield();
+  initSpotlights();
+  initReveal();
+  showSearch();
+  orbits();
+  motion();
+  library();
+  readingProgress();
 })();
