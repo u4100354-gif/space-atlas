@@ -1040,6 +1040,12 @@ footer {
 .cover-scope .hero-art img {filter:none;}
 .frame-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px;}
 .frame-card,.frame-dialog {background:var(--panel, #13161e); border:1px solid var(--line); border-radius:8px;}
+.frame-context { border-block: 1px solid var(--line); padding-block: 12px; }
+.frame-context h2 { margin: 0; font: 400 clamp(21px, 3vw, 34px)/1.15 Georgia, serif; }
+.frame-context p { max-width: 70ch; margin: 7px 0 0; color: var(--muted); line-height: 1.5; }
+.frame-context .frame-credit { font-size: .75rem; }
+.frame-context-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 10px; }
+.frame-context-links a { text-decoration: underline; text-underline-offset: .22em; }
 
 /* Editorial index: archival contact prints alongside a reading itinerary. */
 .route-index {

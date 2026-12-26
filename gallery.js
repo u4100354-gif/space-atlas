@@ -4,6 +4,10 @@
   if (!dialog || typeof dialog.showModal !== 'function') return;
   const image = dialog.querySelector('img');
   const title = dialog.querySelector('#frame-title');
+  const caption = dialog.querySelector('[data-frame-caption]');
+  const credit = dialog.querySelector('[data-frame-credit]');
+  const chapter = dialog.querySelector('[data-frame-chapter]');
+  const source = dialog.querySelector('[data-frame-source]');
   const file = dialog.querySelector('[data-file]');
   const position = dialog.querySelector('[data-position]');
   const prev = dialog.querySelector('[data-prev]');
@@ -26,8 +30,16 @@
     resetShare();
     index = i;
     const link = visible[i];
+    const card = link.closest('[data-shelf]');
     image.src = file.href = link.href;
     title.textContent = link.querySelector('img').alt;
+    if (caption) {
+      caption.textContent = card.querySelector('[data-card-caption]').textContent;
+      credit.textContent = card.querySelector('[data-card-credit]').textContent;
+      chapter.href = card.querySelector('[data-card-chapter]').href;
+      source.href = card.querySelector('[data-card-source]').href;
+    }
+    dialog.scrollTop = 0;
     position.textContent = `${i + 1} / ${visible.length}`;
     prev.disabled = i === 0;
     next.disabled = i === visible.length - 1;
