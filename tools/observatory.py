@@ -62,6 +62,34 @@ def gallery(layout, write, photos):
     write('gallery/index.html',layout('Фототека','Снимки и мозаики NASA с пояснениями и ссылками на архив.',content,'../','#a9d9ff',current='gallery'))
 
 
+def route_index():
+    routes = (
+        ('jupiter', 'Почему годы на планетах разные?',
+         'Год — это один оборот вокруг Солнца. Чем дальше планета, тем длиннее её путь и тем медленнее она движется по орбите.', (
+             ('#planets', 'Познакомиться с планетами'),
+             ('orbits/index.html', 'Проследить за орбитами'))),
+        ('voyager-1', 'Как далеко улетел «Вояджер»?',
+         'На снимке 1990 года Земля — крошечная точка в солнечном луче. «Вояджер-1» сделал этот кадр примерно с 6 млрд километров.', (
+             ('events/voyager-1.html', 'Проследить путь аппарата'),
+             ('lab/index.html#signal', 'Измерить задержку радиосигнала'))),
+        ('orion', 'Что свет рассказывает о Вселенной?',
+         'В Орионе свет выдаёт звёзды, которые скрывает пыль. У чёрной дыры M87* свет идёт не изнутри: мы видим излучение горячего вещества вокруг неё.', (
+             ('deep/orion.html', 'Заглянуть в туманность Ориона'),
+             ('deep/m87.html', 'Разобрать снимок M87*'))),
+    )
+    entries = []
+    for slug, question, description, stops in routes:
+        filename, _, _, ident, _, width, height = photo(slug)
+        steps = ''.join(f'<li><a href="{e(url)}">{e(label)}</a></li>' for url, label in stops)
+        entries.append(f'''<article class="route-entry">
+<figure class="route-plate"><a href="gallery/index.html#frame-{e(filename)}" aria-label="Снимок в фототеке: {e(ident)}"><img src="assets/photos/{e(filename)}" width="{width}" height="{height}" alt="" loading="lazy" decoding="async"></a><figcaption>Архив NASA / {e(ident)}</figcaption></figure>
+<div class="route-story"><h3>{e(question)}</h3><p>{e(description)}</p></div><ol class="route-stops" aria-label="Остановки маршрута">{steps}</ol>
+</article>''')
+    return f'''<section class="route-index" id="route-index" aria-labelledby="route-index-title"><div class="wrap">
+<header class="route-heading"><h2 id="route-index-title">Три маршрута по космосу</h2><p>Выберите вопрос. На каждом маршруте — две остановки: от первого знакомства с темой к карте, эксперименту или снимку.</p></header>
+{''.join(entries)}</div></section>'''
+
+
 def home(layout, write, planet_cards, event_cards, library, photos):
     teasers = (
         ('orbits/index.html','01 / СИМУЛЯТОР','Механика неба','Прокрутите земной год и сравните ритм восьми планет.','orbits-map.svg','#a4d6e9'),

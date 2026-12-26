@@ -14,7 +14,7 @@ from editorial import card_image, context_block, photo_block, photo, voyager_quo
 from voyager import voyager_gallery
 from planet_art import portrait
 from exhibit_art import CRAFT as REDRAWN_CRAFT, mission_svg
-from observatory import frames, gallery
+from observatory import frames, gallery, route_index
 
 ROOT = Path(__file__).resolve().parents[1]
 for directory in ('deep','orbits','data','library','lab','guide','quiz','gallery'):
@@ -142,16 +142,17 @@ home = f'''<!doctype html>
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">{FONTS}<link rel="stylesheet" href="site.css"><link rel="stylesheet" href="chapters.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="observatory.css"><script defer src="atlas.js"></script><script defer src="catalog.js"></script><script defer src="experience.js" data-root="./"></script></head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
-<header class="header" id="top"><div class="wrap bar">
+<header class="header home-header" id="top"><div class="wrap bar">
 <a class="brand" href="#top" aria-label="Атлас космоса — на главную"><img src="assets/mark.svg" alt="" width="36" height="36"><span>АТЛАС<span class="brand-sub">КОСМОСА</span></span></a>
 <nav aria-label="Разделы"><a href="#planets">Планеты</a><a href="events/index.html">События</a><a href="deep/index.html">Горизонты</a><a href="orbits/index.html">Орбиты</a><a href="lab/index.html">Лаборатория</a><a href="library/index.html">Библиотека</a><a href="gallery/index.html">Фототека</a></nav>
 <button type="button" class="header-cta search-trigger" data-search>⌕ <span>Поиск</span></button>
 </div></header>
 <main id="main">
 <section class="hero observatory-hero" aria-labelledby="hero-title"><div class="sky" aria-hidden="true"></div><div class="wrap observatory-grid">
-<div class="hero-copy"><h1 id="hero-title">Атлас<br>космоса</h1><p class="intro">От поверхности Меркурия до горизонта чёрной дыры. Изучайте планеты, запускайте орбиты и смотрите архивные снимки.</p><div class="cover-actions"><a class="button" href="#planets">Исследовать планеты</a><a class="cover-link" href="gallery/index.html">Открыть фототеку</a></div></div>
+<div class="hero-copy"><h1 id="hero-title">Атлас<br>космоса</h1><p class="intro">Сравните орбиты планет, проследите путь «Вояджера» и узнайте, что мы видим на снимке чёрной дыры.</p><div class="cover-actions"><a class="button" href="#route-index">Выбрать маршрут</a><a class="cover-link" href="gallery/index.html">Открыть фототеку</a></div></div>
 <figure class="cover-scope"><div class="hero-art"><img src="assets/black-hole-cover.webp" srcset="assets/black-hole-cover-small.webp 768w, assets/black-hole-cover.webp 1440w" sizes="(max-width: 760px) 100vw, (max-width: 1450px) 65vw, 950px" alt="Светящийся газ образует яркую дугу над тенью чёрной дыры и более тонкую дугу под ней" width="1440" height="960" fetchpriority="high"></div><figcaption><a href="deep/m87.html">Чёрные дыры: M87*</a><span>Иллюстрация, не снимок M87*</span></figcaption></figure>
 </div></section>
+{route_index()}
 <section class="section catalogue" id="planets" aria-labelledby="planet-title"><div class="wrap">
 <p class="section-index"><span>01</span> / КАТАЛОГ</p>
 <div class="section-head"><div><h2 id="planet-title">Солнечная система<span class="period">.</span></h2><p>Восемь планет в порядке удаления от Солнца.</p></div>
