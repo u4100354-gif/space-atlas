@@ -15,9 +15,10 @@ from voyager import voyager_gallery
 from planet_art import portrait
 from exhibit_art import CRAFT as REDRAWN_CRAFT, mission_svg
 from observatory import frames, gallery, route_index
+from expeditions import build_expeditions
 
 ROOT = Path(__file__).resolve().parents[1]
-for directory in ('deep','orbits','data','library','lab','guide','quiz','gallery'):
+for directory in ('deep','orbits','data','library','lab','guide','quiz','gallery','expeditions'):
     (ROOT / directory).mkdir(exist_ok=True)
 def write(path, text):
     (ROOT / path).write_text(text, encoding='utf-8')
@@ -60,9 +61,9 @@ FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="p
 
 def layout(title, description, content, prefix, color, script=False, current=None):
     return f'''<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07090f"><meta name="description" content="{e(description)}"><title>{e(title)} — Атлас космоса</title><link rel="icon" href="{prefix}assets/mark.svg" type="image/svg+xml">{FONTS}<link rel="stylesheet" href="{prefix}site.css"><link rel="stylesheet" href="{prefix}chapters.css"><link rel="stylesheet" href="{prefix}experience.css"><link rel="stylesheet" href="{prefix}edition.css"><link rel="stylesheet" href="{prefix}observatory.css">{'<script defer src="../lab.js"></script>' if 'data-scale-lab' in content else ''}<script defer src="{prefix}catalog.js"></script><script defer src="{prefix}experience.js" data-root="{prefix}"></script>{f'<script defer src="{prefix}chapter.js"></script>' if script else ''}{f'<script defer src="{prefix}gallery.js"></script>' if current == "gallery" else ''}</head>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07090f"><meta name="description" content="{e(description)}"><title>{e(title)} — Атлас космоса</title><link rel="icon" href="{prefix}assets/mark.svg" type="image/svg+xml">{FONTS}<link rel="stylesheet" href="{prefix}site.css"><link rel="stylesheet" href="{prefix}chapters.css"><link rel="stylesheet" href="{prefix}experience.css"><link rel="stylesheet" href="{prefix}edition.css"><link rel="stylesheet" href="{prefix}observatory.css">{'<script defer src="../lab.js"></script>' if 'data-scale-lab' in content else ''}<script defer src="{prefix}catalog.js"></script><script defer src="{prefix}experience.js" data-root="{prefix}"></script>{f'<script defer src="{prefix}chapter.js"></script>' if script else ''}{f'<script defer src="{prefix}gallery.js"></script>' if current == "gallery" else ''}{f'<link rel="stylesheet" href="{prefix}expeditions.css"><script defer src="{prefix}expeditions.js"></script>' if current == "expeditions" else ''}</head>
 <body class="archive-page" style="--chapter:{color}"><a class="skip" href="#main">К содержанию</a>
-<header class="header" id="top"><div class="wrap bar">{brand(prefix)}<nav aria-label="Разделы"><a href="{prefix}index.html#planets">Планеты</a><a href="{prefix}events/index.html">События</a><a href="{prefix}deep/index.html">Горизонты</a><a href="{prefix}orbits/index.html">Орбиты</a><a href="{prefix}lab/index.html">Лаборатория</a><a href="{prefix}library/index.html">Библиотека</a><a href="{prefix}gallery/index.html">Фототека</a></nav><button type="button" class="header-cta search-trigger" data-search>⌕ <span>Поиск</span></button></div></header>
+<header class="header{' home-header' if current == 'expeditions' else ''}" id="top"><div class="wrap bar">{brand(prefix)}<nav aria-label="Разделы"><a href="{prefix}index.html#planets">Планеты</a><a href="{prefix}events/index.html">События</a><a href="{prefix}deep/index.html">Горизонты</a><a href="{prefix}orbits/index.html">Орбиты</a><a href="{prefix}lab/index.html">Лаборатория</a><a href="{prefix}library/index.html">Библиотека</a><a href="{prefix}gallery/index.html">Фототека</a></nav><button type="button" class="header-cta search-trigger" data-search>⌕ <span>Поиск</span></button></div></header>
 <main id="main">{content}</main>
 <footer><div class="wrap footer-inner">{brand(prefix)}<a href="{prefix}lab/index.html">Лаборатория ↗</a><a href="{prefix}guide/index.html">Словарь ↗</a><a href="{prefix}quiz/index.html">Викторина ↗</a><a href="#top">К началу ↑</a></div></footer></body></html>'''
 
@@ -149,7 +150,7 @@ home = f'''<!doctype html>
 </div></header>
 <main id="main">
 <section class="hero observatory-hero" aria-labelledby="hero-title"><div class="sky" aria-hidden="true"></div><div class="wrap observatory-grid">
-<div class="hero-copy"><h1 id="hero-title">Атлас<br>космоса</h1><p class="intro">Сравните орбиты планет, проследите путь «Вояджера» и узнайте, что мы видим на снимке чёрной дыры.</p><div class="cover-actions"><a class="button" href="#route-index">Выбрать маршрут</a><a class="cover-link" href="gallery/index.html">Открыть фототеку</a></div></div>
+<div class="hero-copy"><h1 id="hero-title">Атлас<br>космоса</h1><p class="intro">Сравните орбиты планет, проследите путь «Вояджера» и узнайте, что мы видим на снимке чёрной дыры.</p><div class="cover-actions"><a class="button" href="expeditions/index.html">Начать экспедицию</a><a class="cover-link" href="gallery/index.html">Открыть фототеку</a></div></div>
 <figure class="cover-scope"><div class="hero-art"><img src="assets/black-hole-cover.webp" srcset="assets/black-hole-cover-small.webp 768w, assets/black-hole-cover.webp 1440w" sizes="(max-width: 760px) 100vw, (max-width: 1450px) 65vw, 950px" alt="Светящийся газ образует яркую дугу над тенью чёрной дыры и более тонкую дугу под ней" width="1440" height="960" fetchpriority="high"></div><figcaption><a href="deep/m87.html">Чёрные дыры: M87*</a><span>Иллюстрация, не снимок M87*</span></figcaption></figure>
 </div></section>
 {route_index()}
@@ -178,3 +179,4 @@ build_lab(layout, write)
 build_guide(layout,write)
 
 gallery(layout, write, frames(PLANETS, EVENTS, DEEP, LIBRARY))
+build_expeditions(layout, write)

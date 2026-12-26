@@ -86,7 +86,7 @@ def route_index():
 <div class="route-story"><h3>{e(question)}</h3><p>{e(description)}</p></div><ol class="route-stops" aria-label="Остановки маршрута">{steps}</ol>
 </article>''')
     return f'''<section class="route-index" id="route-index" aria-labelledby="route-index-title"><div class="wrap">
-<header class="route-heading"><h2 id="route-index-title">Три маршрута по космосу</h2><p>Выберите вопрос. На каждом маршруте — две остановки: от первого знакомства с темой к карте, эксперименту или снимку.</p></header>
+<header class="route-heading"><h2 id="route-index-title">Три маршрута по космосу</h2><div><p>Выберите вопрос, чтобы быстро познакомиться с темой. Для более долгого путешествия есть задания и карта остановок.</p><a class="cover-link" href="expeditions/index.html">Открыть экспедиции</a></div></header>
 {''.join(entries)}</div></section>'''
 
 

@@ -24,7 +24,7 @@ class Page(HTMLParser):
             self.links.extend(candidate.split()[0] for candidate in a['srcset'].split(','))
 
 root = Path(__file__).resolve().parents[1]
-paths = [root/'index.html']+[p for folder in ('deep','events','orbits','planets','library','lab','guide','quiz','gallery') for p in (root/folder).glob('*.html')]
+paths = [root/'index.html']+[p for folder in ('deep','events','orbits','planets','library','lab','guide','quiz','gallery','expeditions') for p in (root/folder).glob('*.html')]
 pages = {p:Page(p) for p in paths}
 for p, page in pages.items():
     assert page.h1 == 1, p
@@ -63,7 +63,17 @@ assert sum(row[0].startswith('library/') for row in index) == len(LIBRARY)
 assert sum('field-notes' in page.ids for page in pages.values()) == core_count
 assert all(root/urlsplit(row[0]).path in pages for row in index)
 assert all(slug in pages[root/"guide/index.html"].ids for slug,*_ in GUIDE)
-editorial = [p for p in pages if p.name != 'index.html']
+editorial = [p for p in pages if p.name != 'index.html' and p.parent.name != 'expeditions']
+from expeditions import ROUTES
+expedition_dir = root/'expeditions'
+assert 'expeditions/index.html' in pages[root/'index.html'].links
+expedition_index = pages[expedition_dir/'index.html']
+for slug, _, _, _, _, stops, _, _ in ROUTES:
+    assert f'{slug}.html' in expedition_index.links
+    page = pages[expedition_dir/f'{slug}.html']
+    assert {'reflection', *(sid for sid, *_ in stops)} <= page.ids
+    for sid, _, _, path, _ in stops:
+        assert f'#{sid}' in page.links and f'../{path}' in page.links
 assert len(editorial) == core_count + len(LIBRARY)
 gallery = pages[root/'gallery/index.html']
 assert {'frame-viewer','frame-title','shelf-status'} <= gallery.ids
